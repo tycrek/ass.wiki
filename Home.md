@@ -1,3 +1,7 @@
 # Welcome to the ass wiki!
 
-This page will be updated as the wiki is built.
+### Sections
+
+- **[Writing a custom frontend]**
+
+[Writing a custom frontend]: https://github.com/tycrek/ass/wiki/Writing-a-custom-frontend
