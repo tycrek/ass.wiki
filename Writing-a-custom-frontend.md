@@ -2,6 +2,10 @@
 
 Please read through the [README][1] before continuing.
 
+### Template repository
+
+I have created a [template repository][21] to go along with this guide. It's not required, but may help some users.
+
 # Create a new repo
 
 Custom frontends work best when using [Git Submodules][2]. Using submodules makes updates for both ass and your own frontend easier, as the separated codebases won't have any conflicts at all. Any breaking changes to frontend submodules will be clearly noted in release notes, if necessary. Submodules also allow developer freedom for both public & private frontends using any framework they want.
@@ -182,3 +186,4 @@ If you need any further assistance, @ me on the [Official ass Support Discord][2
 [18]: https://github.com/tycrek/ass/issues/new/choose
 [19]: https://github.com/tycrek/ass/compare
 [20]: https://discord.gg/wGZYt5fasY
+[21]: https://github.com/tycrek/ass-frontend-template
