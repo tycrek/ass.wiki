@@ -274,6 +274,7 @@ If you develop & publish a StorageEngine, feel free to [open a PR on the README]
 - [`npm publish` docs](https://docs.npmjs.com/cli/v7/commands/npm-publish)
 - [How to publish packages to npm (the way the industry does things)](https://zellwk.com/blog/publish-to-npm/) ([`@tycrek/ass-storage-engine`](https://www.npmjs.com/package/@tycrek/ass-storage-engine) is published using the software this guide recommends, [np](https://github.com/sindresorhus/np))
 
+If you need any further assistance, @ me on the [Official ass Support Discord](https://discord.gg/wGZYt5fasY) & I'll try my best to help.
 
 [1]: https://github.com/tycrek/ass#storageengines
 [new repo]: https://github.com/new
