@@ -139,7 +139,7 @@ To test locally, `package.json` accepts local package paths. For example (in ass
 
 Make sure you run `npm i` after adding your local package.
 
-Next, edit [`data.js`][data js] and replace the default StorageEngine with your own:
+Next, edit [`data.js`][data js] & replace the default StorageEngine with your own:
 
 ```js
 //const { JsonStorageEngine } = require('@tycrek/ass-storage-engine');
@@ -159,8 +159,120 @@ In the case of this demo, we also got a new file created in our ass project root
 
 ## Writing the functions
 
-This section is coming soon.
+For your StorageEngine to function with ass, you'll need to write four functions:
 
+- **`GET`**: return data for a resource
+- **`PUT`**: add new resource data
+- **`DEL`**: delete a resource
+- **`HAS`**: check if a resource ID already exists
+
+These are quite simple to set up & use. All four must return a Promise, but only GET & HAS should pass data through `resolve()`.
+
+#### `GET`
+
+Your `GET` function needs to `resolve()` one of two things: a single resource or all of them. Here's a quick rundown:
+
+- If the `resourceId` is set & exists in your data, call `resolve(resourceData);`
+- If the `resourceId` is set, but it doesn't exist, call `reject(new KeyNotFoundError());`
+- If the `resourceId` is **not** set, just `resolve` all the data as an Array of `[key,value]` pairs, with key being the `resourceId` & the value being the resource data.
+
+```js
+function myGetFunction(resourceId) {
+    return new Promise((resolve, reject) => {
+        // Implement your data retrieval here (example provided for demo)
+
+        if (!resourceId) resolve(Object.entries(DATA));
+        else if (Object.prototype.hasOwnProperty.call(DATA, resourceId)) resolve(DATA[resourceId]);
+        else reject(new KeyNotFoundError());
+    });
+}
+```
+
+#### `PUT`
+
+Your `PUT` function is what will deal with storing the new data. It doesn't return anything through `resolve()`. If the provided `resourceId` already exists, just call `reject(new KeyFoundError());`. Otherwise, save your data however you would in your chosen storage method, then call `resolve();`. Ensure that any potential exceptions are properly caught & `reject`ed.
+
+**Please note:** at this time, your `PUT` function should **always save your data** rather than just keeping it in memory. For databases, this is typically just the standard operation, but users of file-based StorageEngines should be saving to disk here as well. This will be improved in the future.
+
+```js
+function myPutFunction(resourceId, resourceData) {
+    return new Promise((resolve, reject) => {
+        // Implement your data addition here (example provided for demo)
+
+        if (Object.prototype.hasOwnProperty.call(DATA, resourceId)) reject(new KeyFoundError());
+        else {
+            DATA[resourceId] = resourceData;
+            fs.writeJson(getDataPath(), DATA, { spaces: 4 })
+                .then(() => resolve())
+                .catch((err) => reject(err));
+        }
+    });
+}
+```
+
+#### `DEL`
+
+Your `GET` function deletes resource data. Similar to `PUT`, it doesn't return through `resolve()`. If the provided `resourceId` doesn't exist, call `reject(new KeyNotFoundError());`. Otherwise, delete your data however you would, then call `resolve();`. Again, similarly to `PUT`, `DEL` should save the data after running its delete operation (once again, should only be necessary for file-based StorageEngines).
+
+```js
+function myDelFunction(resourceId) {
+    return new Promise((resolve, reject) => {
+        // Implement your data deletion here (example provided for demo)
+
+        delete DATA[resourceId];
+        fs.writeJson(getDataPath(), DATA, { spaces: 4 })
+            .then(() => resolve())
+            .catch((err) => reject(err));
+    });
+}
+```
+
+#### `HAS`
+
+Your `HAS` function will probably be the most simple of the four. All it needs to do is resolve a boolean: that boolean's value is simply whether or not the provided `resourceId` is stored in the StorageEngine.
+
+Please **do not** call `reject()` if the `resourceId` doesn't exist; this is treated as an error, not `false`!
+
+```js
+function myHasFunction(resourceId) {
+    return new Promise((resolve, reject) => {
+        // Implement your data check here (example provided for demo)
+
+        try {
+            resolve(Object.prototype.hasOwnProperty.call(DATA, resourceId));
+        } catch (ex) {
+            // In the extremely unlikely event that the previous call fails, just reject
+            reject(ex);
+        }
+    });
+}
+```
+
+## Use your functions
+
+Scroll back down to your StorageEngine `constructor()`. There should be four lines, each with `StorageFunction.NULL`. Replace the `NULL` on each with the corresponding function name, like so:
+
+```js
+super('JSON-But-Worse', StorageType.FILE, new StorageFunctionGroup(
+    new StorageFunction(StorageFunctionType.GET, myGetFunction),
+    new StorageFunction(StorageFunctionType.PUT, myPutFunction),
+    new StorageFunction(StorageFunctionType.DEL, myDelFunction),
+    new StorageFunction(StorageFunctionType.HAS, myHasFunction)
+));
+```
+
+## Final steps
+
+And you're done! Before testing your StorageEngine, **make a backup of your existing `data.json`!!** Once you have a backup, run `npm start`. It will most likely show `0` files available unless you already migrated your data.
+
+Speaking of migrating data: there is no dedicated function or tool (yet). However, it should be pretty easy to write one yourself. Just read the existing `data.json` file then iterate through the resources, adding them to your StorageEngine with the `resourceId` acting as the "key".
+
+## Publishing to npm
+
+If you develop & publish a StorageEngine, feel free to [open a PR on the README](https://github.com/tycrek/ass/edit/master/README.md) to list it. For more information on publishing, check out the following links:
+
+- [`npm publish` docs](https://docs.npmjs.com/cli/v7/commands/npm-publish)
+- [How to publish packages to npm (the way the industry does things)](https://zellwk.com/blog/publish-to-npm/) ([`@tycrek/ass-storage-engine`](https://www.npmjs.com/package/@tycrek/ass-storage-engine) is published using the software this guide recommends, [np](https://github.com/sindresorhus/np))
 
 
 [1]: https://github.com/tycrek/ass#storageengines
