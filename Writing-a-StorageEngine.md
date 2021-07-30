@@ -1,3 +1,5 @@
+# This page is outdated, some sections may be incorrect or missing. I'll get around to updating it eventually.
+
 ### Prior reading
 
 Please read through the [README][1] before continuing.
