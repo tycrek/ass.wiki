@@ -4,55 +4,56 @@ Please read through the [README][1] before continuing.
 
 ### Template repository
 
-I have created a [template repository][21] to go along with this guide. It's not required, but may help some users.
+I have created a [template repository][21] to go along with this guide.
 
 # Create a new repo
 
-Custom frontends work best when using [Git Submodules][2]. Using submodules makes updates for both ass and your own frontend easier, as the separated codebases won't have any conflicts at all. Any breaking changes to frontend submodules will be clearly noted in release notes, if necessary. Submodules also allow developer freedom for both public & private frontends using any framework they want.
+[Git Submodules][2] are used for creating custom frontends. Using submodules makes updates for both ass and your own frontend easier, as the separated codebases won't have any conflicts at all. Any breaking changes to frontend submodules will be clearly noted in release notes, if necessary. Submodules also allow developer freedom, as they work with both public & private projects, and developers can use any framework they want.
 
-Start by [creating a new repo][3]:
+Start by [creating a new repo][3] based off the [template][21]:
 
 ![ass frontend repo setup][4]
 
-# Clone & branch ass
+# Clone ass & create a new branch
 
-To make updates easier for both ass and your submodule, **clone** ass locally and checkout a new branch. Don't forget to [install ass][12]!
+[Install ass][12], then checkout a new branch:
 
-![clone both repos][5]
+```bash
+git checkout -b my-frontend
+# > Switched to a new branch 'my-frontend'
+```
 
 # Add your frontend repo as a Git Submodule
 
-While in the ass root directory, run `git submodule add https://github.com/user/repo.git`. This does two things: it clones your repo into the ass project directory; and makes a new file, `.gitmodules`, which tells Git, GitHub, and your IDE to treat your frontends directory as a submodule and not another directory.
+While in the ass root directory, run **`git submodule add https://github.com/user/repo.git`**, replacing the sample URL with your own.
 
-![add a submodule][6]
-![.gitmodules][7]
+This does two things:
 
-You should notice that your active branch changed from `frontend` to `main`. This is because you are now in your submodules directory, and are technically working on a different Git project now. Any `git` commands will now run for your frontend, rather than ass. To run `git` for ass, simply `cd ../`.
+- Clones your repo into the ass project directory
+- Makes a new file: `.gitmodules`. This tells Git, GitHub, and your IDE to treat your frontend's directory as a **submodule** and not another directory.
+
+Now, `cd` into your frontend's directory and run **`git submodule update --init --recursive`** to initialize the submodule.
+
+You'll notice that your active branch changed from `my-frontend` to `main`. This is because you're now in your submodule's directory, and are technically working on a different Git project. Any `git` commands will run for your frontend, rather than ass. To run `git` for ass, simply `cd ../`.
 
 # Make ass recognize your frontend
 
-By default, ass tries to search for the `ass-x` frontend (my own private frontend). To make it use your own frontend, [change the `FRONTEND_NAME`][8].
+By default, ass tries to search for the `ass-x` frontend (my own private frontend). To make it use your own frontend, `cd ../` back to the ass directory and run **`npm run setup`**. The default options are set by your existing config, so most options you can just hit enter to accept. When you reach `Name of your frontend`, enter the name of your frontend.
 
-![change FRONTEND_NAME][9]
+# Set up your frontend
 
-# Set up your frontend project
-
-`cd` back into your submodule directory. You'll need to run a few commands to get set up. The only required package for developing frontends is [Express.js][10]. [Pug.js][11] is recommended, but optional.
+`cd` back into your submodule directory. Run **`npm init && npm i`**. The only required package for developing frontends is [Express.js][10]. [Pug.js][11] is recommended, but optional.
 
 ```bash
-# You may accept all defaults, **except** for `entry point`, which should be set to **`router.js`**.
-npm init
-
-# Get package-lock.json generated
-npm i
-
-# The bare minimum package to install is just Express
 npm i express
+# npm i pug
 ```
 
 # Build the router
 
-Next you need to create your frontend router. Use your preferred editor to create `router.js` (should be located in `path/to/ass/your-frontend/router.js`). You may copy/paste this code snippet and tweak it to your liking:
+Next you need to create your frontend router. Use your preferred editor to edit `router.js` and tweak it to your liking.
+
+A sample is provided in the template repo, and also below:
 
 ```js
 const { name, version } = require('./package.json');
@@ -76,15 +77,13 @@ module.exports = {
 };
 ```
 
-Run ass and go to http://localhost:40115/dashboard. You should see `Welcome to my awesome dashboard!`. In the console, ass should have printed your frontend version.
-
-![dashboard test][13]
-
-![frontend version in console][14]
+Run ass and go to your endpoint in a browser. Using the code sample above, you should see `Welcome to my awesome dashboard!`. In the console, ass should have printed your frontend version.
 
 # Success!
 
-If you see both of the above, then setting up your own custom frontend was a success. From here, you are free to build the dashboard however you wish. ass configures Express to use your router for your chosen `endpoint`, so you just need to make your router return anything a browser can recognize. This means you are able to use Pug, Vue, Angular, React, or even static files to build your frontend (note that static files will be to `your-ass-domain/dashboard-endpoint/static-path` since it is going through your router).
+If you see your frontend, then setting up your own custom frontend was a success.
+
+From here, you are free to build the dashboard however you wish. ass configures Express to use your router for your chosen `endpoint`, so you just need to make your router return anything a browser can recognize. This means you are able to use Pug, Vue, Angular, React, or even static files to build your frontend (note that static files will be to `your-ass-domain/dashboard-endpoint/static-path` since it is going through your router).
 
 # Accessing data
 
@@ -95,8 +94,6 @@ ass manages resource and user data in global managers. To access these managers,
 const users = require('../auth');
 const data = require('../data');
 ```
-
-![router with data access][15]
 
 To test if this worked, you can modify your route to show how many files have been uploaded:
 
@@ -111,13 +108,11 @@ const data = require('../data');
 router.get('/', (req, res) => res.send(`${Object.keys(data).length} uploads`));
 ```
 
-![accessing data][16]
-
 If this worked, you can now use resource and user data however you like within your frontend router.
 
 # Rendering with Pug
 
-Don't forget to install Pug with `npm i pug`.
+Don't forget to install Pug with `npm i pug` (this is already done if using the template).
 
 Because ass sets the Express template engine, you will have to write your frontend in [Pug.js][11] if you want to use `res.render` in your router. If you want to use something other than Pug, no problem! Just write your router to use the other frameworks rendering features, or render them to static HTML (and CSS/JS) files then serve them with `express.static`.
 
@@ -154,35 +149,21 @@ h1 Hello!
 p!= uploads.length
 ```
 
-When you go to your dashboard endpoint, you should see something similar to this:
-
-![render pug with data][17]
-
-If so, then you are now able to render Pug files and also pass data into them.
+If you see this when you go to your dashboard endpoint, then you are now able to render Pug files and also pass data into them.
 
 # Conclusion
 
-At this point, you have all the tools you need to build the frontend of your dreams. Custom frontends are still experimental, so expect many improvements and new features in the future. If you have any ideas on how to improve this system, by all means feel free to [open an Issue][18] or [Pull Request][19].
+At this point, you have all the tools you need to build the frontend of your dreams. Custom frontends are still experimental, so expect improvements and new features in the future. If you have any ideas on how to improve this system, by all means, feel free to [open an Issue][18] or [Pull Request][19].
 
 If you need any further assistance, @ me on the [Official ass Support Discord][20] and I'll try my best to help.
 
 [1]: https://github.com/tycrek/ass#readme
 [2]: https://git-scm.com/book/en/v2/Git-Tools-Submodules
 [3]: https://github.com/new
-[4]: https://ass.rip/zJMKgJ6XM5qS/direct
-[5]: https://ass.rip/7GVMD5l5WkFA/direct
-[6]: https://ass.rip/xUIReBedpJpy/direct
-[7]: https://ass.rip/6M8VGSgT0Dxu/direct
-[8]: https://github.com/tycrek/ass/blob/releases/0.6.0/ass.js#L23
-[9]: https://ass.rip/z3b90x1pDnRt/direct
+[4]: https://ass.rip/GjqPIEv7UsHm/direct
 [10]: https://expressjs.com/
 [11]: https://pugjs.org/
 [12]: https://github.com/tycrek/ass#installation
-[13]: https://ass.rip/cFnZctQbkXwQ/direct
-[14]: https://ass.rip/k4bRfjULy3Vz/direct
-[15]: https://ass.rip/xlSUx4SHPFEL/direct
-[16]: https://ass.rip/k52pvaMpj1Et/direct
-[17]: https://ass.rip/c9J6dUyLYhBe/direct
 [18]: https://github.com/tycrek/ass/issues/new/choose
 [19]: https://github.com/tycrek/ass/compare
 [20]: https://discord.gg/wGZYt5fasY
